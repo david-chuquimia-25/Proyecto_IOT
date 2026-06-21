@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IoT Dashboard - Panel Principal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header-content h1 {
+            font-size: 1.5rem;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .logout-btn {
+            background: #e74c3c;
+            color: white;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .logout-btn:hover {
+            background: #c0392b;
+        }
+        main {
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #3498db;
+        }
+        .stat-label {
+            color: #666;
+            margin-top: 0.5rem;
+        }
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+        }
+        .data-section {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .section-header {
+            background: #34495e;
+            color: white;
+            padding: 1rem;
+            font-weight: bold;
+        }
+        .data-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .data-item {
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+        .data-item:last-child {
+            border-bottom: none;
+        }
+        .alert-high {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+        }
+        .alert-danger {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+        }
+        .data-time {
+            font-size: 0.8rem;
+            color: #666;
+        }
+        .refresh-btn {
+            background: #27ae60;
+            color: white;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-left: 1rem;
+        }
+        .refresh-btn:hover {
+            background: #219a52;
+        }
+        .no-data {
+            padding: 2rem;
+            text-align: center;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1>🚀 IoT Dashboard</h1>
+        </div>
+        <div class="user-info">
+            <span>{{ user.name }} ({{ user.role }})</span>
+            <a href="{{ url_for('logout') }}" class="logout-btn">Cerrar Sesión</a>
+        </div>
+    </header>
+
+    <main>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">{{ sensor_data|length }}</div>
+                <div class="stat-label">Lecturas de Sensores</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ alerts|length }}</div>
+                <div class="stat-label">Alertas Activas</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ access_logs|length }}</div>
+                <div class="stat-label">Registros de Acceso</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ 'Conectado' if sensor_data else 'Sin Datos' }}</div>
+                <div class="stat-label">Estado del Sistema</div>
+            </div>
+        </div>
+
+        <div class="data-grid">
+            <div class="data-section">
+                <div class="section-header">
+                    📊 Datos de Sensores
+                    <button class="refresh-btn" onclick="location.reload()">Actualizar</button>
+                </div>
+                <div class="data-list">
+                    {% if sensor_data %}
+                        {% for data in sensor_data %}
+                        <div class="data-item">
+                            <strong>Gas:</strong> {{ data.gas_value or 'N/A' }}<br>
+                            <strong>Lluvia:</strong> {{ 'Sí' if data.rain_detected else 'No' }}<br>
+                            <div class="data-time">{{ data.timestamp or 'N/A' }}</div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="no-data">No hay datos de sensores disponibles</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="data-section">
+                <div class="section-header">
+                    🚨 Alertas
+                </div>
+                <div class="data-list">
+                    {% if alerts %}
+                        {% for alert in alerts %}
+                        <div class="data-item {% if alert.type == 'gas_alert' %}alert-danger{% else %}alert-high{% endif %}">
+                            <strong>{{ alert.type|replace('_', ' ')|title }}</strong><br>
+                            {{ alert.message or 'Sin mensaje' }}<br>
+                            <div class="data-time">{{ alert.timestamp or 'N/A' }}</div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="no-data">No hay alertas activas</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="data-section">
+                <div class="section-header">
+                    🎫 Registros de Acceso
+                </div>
+                <div class="data-list">
+                    {% if access_logs %}
+                        {% for log in access_logs %}
+                        <div class="data-item">
+                            <strong>RFID:</strong> {{ log.rfid_uid or 'N/A' }}<br>
+                            <strong>Acceso:</strong> {{ 'Permitido' if log.access_granted else 'Denegado' }}<br>
+                            <div class="data-time">{{ log.timestamp or 'N/A' }}</div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="no-data">No hay registros de acceso</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="data-section">
+                <div class="section-header">
+                    ℹ️ Información del Sistema
+                </div>
+                <div class="data-list">
+                    <div class="data-item">
+                        <strong>Usuario Actual:</strong> {{ user.name }}<br>
+                        <strong>Rol:</strong> {{ user.role }}<br>
+                        <strong>Estado:</strong> Conectado a Supabase<br>
+                        <strong>Última Actualización:</strong> <script>document.write(new Date().toLocaleString());</script>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Actualizar datos cada 30 segundos
+        setInterval(() => {
+            location.reload();
+        }, 30000);
+    </script>
+</body>
+</html>

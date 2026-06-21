@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+
+{% block title %}Sensores - Casa Inteligente ESP32 IoT{% endblock %}
+
+{% block page_title %}Sección: Sensores{% endblock %}
+{% block page_subtitle %}Monitoreo detallado de entradas analógicas y digitales del sistema{% endblock %}
+
+{% block content %}
+<section class="dashboard-grid">
+    <div class="status-card">
+        <div class="status-card-icon orange">
+            <i class="bi bi-cloud-haze2"></i>
+        </div>
+        <div>
+            <h3>MQ-2 Gas</h3>
+            <p>GPIO32 / Entrada AO</p>
+            <span class="badge neutral">ADC 12 bits</span>
+        </div>
+    </div>
+
+    <div class="status-card">
+        <div class="status-card-icon blue">
+            <i class="bi bi-droplet-half"></i>
+        </div>
+        <div>
+            <h3>Agua / Lluvia</h3>
+            <p>GPIO34 / Entrada AO</p>
+            <span class="badge neutral">Detección húmedo/seco</span>
+        </div>
+    </div>
+
+    <div class="status-card">
+        <div class="status-card-icon purple">
+            <i class="bi bi-speedometer"></i>
+        </div>
+        <div>
+            <h3>Potenciómetro</h3>
+            <p>GPIO35 / Entrada AO</p>
+            <span class="badge neutral">0 - 4095</span>
+        </div>
+    </div>
+
+    <div class="status-card">
+        <div class="status-card-icon green">
+            <i class="bi bi-check-circle"></i>
+        </div>
+        <div>
+            <h3>Estado general</h3>
+            <p>Lecturas activas</p>
+            <span class="badge success">Operativo</span>
+        </div>
+    </div>
+</section>
+
+<section class="sensor-grid">
+    <article class="sensor-card gas">
+        <div class="sensor-header">
+            <div class="sensor-icon orange">
+                <i class="bi bi-cloud-haze2"></i>
+            </div>
+            <div>
+                <h3>MQ-2 Gas</h3>
+                <p>Sensor de gas/humo</p>
+            </div>
+        </div>
+
+        <div class="sensor-value">
+            <span id="gas-value">--</span>
+            <small>raw</small>
+        </div>
+
+        <span class="badge success" id="gas-status">Normal</span>
+
+        <div class="progress-block">
+            <div class="progress-info">
+                <span>0</span>
+                <span id="gas-percent">0%</span>
+                <span>4095</span>
+            </div>
+            <div class="progress-line">
+                <div id="gas-progress" class="progress-fill orange" style="width: 0%;"></div>
+            </div>
+        </div>
+
+        <div class="info-note">
+            <i class="bi bi-info-circle"></i>
+            Gas detectado cuando la lectura supera el umbral ON configurado.
+        </div>
+    </article>
+
+    <article class="sensor-card water">
+        <div class="sensor-header">
+            <div class="sensor-icon blue">
+                <i class="bi bi-droplet-half"></i>
+            </div>
+            <div>
+                <h3>Agua / Lluvia</h3>
+                <p>Sensor de humedad</p>
+            </div>
+        </div>
+
+        <div class="sensor-value">
+            <span id="rain-value">--</span>
+            <small>estado</small>
+        </div>
+
+        <span class="badge success" id="rain-status">Seco</span>
+
+        <div class="info-note">
+            <i class="bi bi-droplet"></i>
+            En Supabase se recibe como <strong>rain_detected</strong>: verdadero o falso.
+        </div>
+    </article>
+
+    <article class="sensor-card pot">
+        <div class="sensor-header">
+            <div class="sensor-icon purple">
+                <i class="bi bi-speedometer2"></i>
+            </div>
+            <div>
+                <h3>Potenciómetro</h3>
+                <p>Control analógico</p>
+            </div>
+        </div>
+
+        <div class="sensor-value">
+            <span id="pot-percent">--%</span>
+            <small id="pot-value">0 / 4095</small>
+        </div>
+
+        <div class="progress-block">
+            <div class="progress-info">
+                <span>0%</span>
+                <span>50%</span>
+                <span>100%</span>
+            </div>
+            <div class="progress-line">
+                <div id="pot-progress" class="progress-fill purple" style="width: 0%;"></div>
+            </div>
+        </div>
+
+        <div class="info-note">
+            <i class="bi bi-sliders"></i>
+            El porcentaje se calcula con: valor ADC / 4095 × 100.
+        </div>
+    </article>
+
+    <article class="sensor-card button">
+        <div class="sensor-header">
+            <div class="sensor-icon gray">
+                <i class="bi bi-record-circle"></i>
+            </div>
+            <div>
+                <h3>Botón / Timbre</h3>
+                <p>GPIO25</p>
+            </div>
+        </div>
+
+        <div class="sensor-value">
+            <span id="button-status">Libre</span>
+        </div>
+
+        <span class="badge neutral">Entrada digital</span>
+
+        <div class="info-note">
+            <i class="bi bi-bell"></i>
+            Se usa como timbre físico del sistema.
+        </div>
+    </article>
+
+    <article class="sensor-card rfid">
+        <div class="sensor-header">
+            <div class="sensor-icon blue">
+                <i class="bi bi-broadcast-pin"></i>
+            </div>
+            <div>
+                <h3>RFID RC522</h3>
+                <p>Control de acceso</p>
+            </div>
+        </div>
+
+        <div class="sensor-value">
+            <span>3CB70939</span>
+            <small>UID autorizado</small>
+        </div>
+
+        <span class="badge success">Probado</span>
+
+        <div class="info-note">
+            <i class="bi bi-shield-check"></i>
+            El RFID puede mostrarse como módulo independiente si no está integrado al envío principal.
+        </div>
+    </article>
+</section>
+
+<section class="content-grid two-columns">
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Umbrales configurados</h3>
+                <p>Valores calibrados experimentalmente</p>
+            </div>
+        </div>
+
+        <div class="threshold-grid">
+            <div>
+                <span>Gas ON</span>
+                <strong>1000</strong>
+            </div>
+            <div>
+                <span>Gas OFF</span>
+                <strong>950</strong>
+            </div>
+            <div>
+                <span>Agua ON</span>
+                <strong>2800</strong>
+            </div>
+            <div>
+                <span>Agua OFF</span>
+                <strong>3200</strong>
+            </div>
+        </div>
+
+        <div class="info-note success">
+            <i class="bi bi-check-circle"></i>
+            Se utiliza histéresis para evitar falsas activaciones cerca del límite.
+        </div>
+    </div>
+
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Resumen de sensores</h3>
+                <p>Interpretación actual del sistema</p>
+            </div>
+        </div>
+
+        <ul class="system-list">
+            <li><span>MQ-2 Gas</span><strong id="gas-summary">Esperando datos</strong></li>
+            <li><span>Agua / Lluvia</span><strong id="rain-summary">Esperando datos</strong></li>
+            <li><span>Potenciómetro</span><strong id="pot-summary">Esperando datos</strong></li>
+            <li><span>Botón</span><strong>GPIO25</strong></li>
+            <li><span>RFID</span><strong>3CB70939</strong></li>
+        </ul>
+
+        <div class="info-note">
+            <i class="bi bi-database-check"></i>
+            Los datos se actualizan automáticamente desde Supabase.
+        </div>
+    </div>
+</section>
+
+<section class="content-grid charts-layout">
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Histórico: Gas MQ-2</h3>
+                <p>Últimas lecturas recibidas</p>
+            </div>
+        </div>
+        <canvas id="gasChart" height="130"></canvas>
+    </div>
+
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Histórico: Potenciómetro</h3>
+                <p>Variación porcentual</p>
+            </div>
+        </div>
+        <canvas id="potChart" height="130"></canvas>
+    </div>
+</section>
+{% endblock %}

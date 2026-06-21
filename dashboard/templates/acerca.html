@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block title %}Acerca de - Casa Inteligente ESP32 IoT{% endblock %}
+
+{% block page_title %}Acerca del Proyecto{% endblock %}
+{% block page_subtitle %}Descripción técnica, componentes, modelo matemático y alcance del sistema{% endblock %}
+
+{% block content %}
+<section class="content-grid two-columns">
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Casa Inteligente ESP32 IoT</h3>
+                <p>Sistema de monitoreo y control para el hogar</p>
+            </div>
+        </div>
+
+        <p>
+            Este proyecto implementa una solución IoT basada en un ESP32 para monitorear sensores
+            en tiempo real, activar alertas físicas mediante LED y buzzer, registrar información en
+            Supabase y visualizar los datos desde una aplicación web desarrollada con Flask.
+        </p>
+
+        <div class="info-note success">
+            <i class="bi bi-house-check-fill"></i>
+            El objetivo es demostrar integración entre hardware, sensores, base de datos en la nube y dashboard web.
+        </div>
+    </div>
+
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Objetivo general</h3>
+                <p>Propósito del sistema</p>
+            </div>
+        </div>
+
+        <p>
+            Diseñar e implementar un sistema de casa inteligente capaz de detectar gas, agua/lluvia,
+            leer entradas analógicas, responder mediante actuadores y enviar información a una
+            plataforma web para su análisis y supervisión.
+        </p>
+
+        <div class="info-note">
+            <i class="bi bi-lightbulb"></i>
+            El sistema está orientado a fines educativos y de demostración técnica.
+        </div>
+    </div>
+</section>
+
+<section class="dashboard-grid">
+    <div class="status-card">
+        <div class="status-card-icon blue">
+            <i class="bi bi-cpu"></i>
+        </div>
+        <div>
+            <h3>Hardware</h3>
+            <p>ESP32 y sensores</p>
+            <span class="badge info">IoT</span>
+        </div>
+    </div>
+
+    <div class="status-card">
+        <div class="status-card-icon purple">
+            <i class="bi bi-code-slash"></i>
+        </div>
+        <div>
+            <h3>Software</h3>
+            <p>MicroPython + Flask</p>
+            <span class="badge purple">Full stack</span>
+        </div>
+    </div>
+
+    <div class="status-card">
+        <div class="status-card-icon green">
+            <i class="bi bi-cloud-check"></i>
+        </div>
+        <div>
+            <h3>Base de datos</h3>
+            <p>Supabase</p>
+            <span class="badge success">Nube</span>
+        </div>
+    </div>
+
+    <div class="status-card">
+        <div class="status-card-icon orange">
+            <i class="bi bi-graph-up"></i>
+        </div>
+        <div>
+            <h3>Dashboard</h3>
+            <p>Visualización web</p>
+            <span class="badge warning">Tiempo real</span>
+        </div>
+    </div>
+</section>
+
+<section class="content-grid two-columns">
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Componentes utilizados</h3>
+                <p>Elementos físicos del circuito</p>
+            </div>
+        </div>
+
+        <ul class="system-list">
+            <li><span>Microcontrolador</span><strong>ESP32 DevKit V1</strong></li>
+            <li><span>Sensor de gas</span><strong>MQ-2</strong></li>
+            <li><span>Sensor de agua</span><strong>Lluvia / humedad</strong></li>
+            <li><span>Entrada analógica</span><strong>Potenciómetro</strong></li>
+            <li><span>Alerta visual</span><strong>LED</strong></li>
+            <li><span>Alerta sonora</span><strong>Buzzer</strong></li>
+            <li><span>Timbre</span><strong>Botón</strong></li>
+            <li><span>Acceso</span><strong>RFID RC522</strong></li>
+            <li><span>Conexión</span><strong>Jumpers + protoboard</strong></li>
+        </ul>
+    </div>
+
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Tecnologías utilizadas</h3>
+                <p>Stack técnico del sistema</p>
+            </div>
+        </div>
+
+        <ul class="system-list">
+            <li><span>Firmware</span><strong>MicroPython</strong></li>
+            <li><span>Backend web</span><strong>Flask</strong></li>
+            <li><span>Base de datos</span><strong>Supabase</strong></li>
+            <li><span>Frontend</span><strong>HTML, CSS, JS</strong></li>
+            <li><span>Gráficos</span><strong>Chart.js</strong></li>
+            <li><span>Comunicación</span><strong>HTTP / REST</strong></li>
+            <li><span>Actualización</span><strong>Fetch API</strong></li>
+        </ul>
+    </div>
+</section>
+
+<section class="content-grid two-columns">
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Modelo matemático</h3>
+                <p>Base lógica de detección</p>
+            </div>
+        </div>
+
+        <div class="info-note success">
+            <i class="bi bi-check-circle"></i>
+            El modelo usado es: <strong>detección por umbrales con histéresis</strong>.
+        </div>
+
+        <ul class="system-list">
+            <li><span>ADC ESP32</span><strong>0 a 4095</strong></li>
+            <li><span>Gas ON</span><strong>gas_value &gt; 1000</strong></li>
+            <li><span>Gas OFF</span><strong>gas_value &lt; 950</strong></li>
+            <li><span>Agua ON</span><strong>valor &lt; 2800</strong></li>
+            <li><span>Agua OFF</span><strong>valor &gt; 3200</strong></li>
+            <li><span>Porcentaje</span><strong>valor / 4095 × 100</strong></li>
+        </ul>
+    </div>
+
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Notas de seguridad</h3>
+                <p>Recomendaciones para uso y presentación</p>
+            </div>
+        </div>
+
+        <ul class="system-list">
+            <li><span>RFID RC522</span><strong>Usar 3.3V</strong></li>
+            <li><span>Servos</span><strong>Usar 5V externo</strong></li>
+            <li><span>Sensores</span><strong>GND común</strong></li>
+            <li><span>Supabase</span><strong>No exponer claves</strong></li>
+            <li><span>Uso</span><strong>Educativo</strong></li>
+        </ul>
+
+        <div class="info-note">
+            <i class="bi bi-exclamation-triangle"></i>
+            Este sistema no reemplaza equipos profesionales de seguridad, detección de gas o protección contra incendios.
+        </div>
+    </div>
+</section>
+
+<section class="content-grid">
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Funciones principales</h3>
+                <p>Capacidades demostradas por el proyecto</p>
+            </div>
+        </div>
+
+        <div class="threshold-grid">
+            <div><span>Monitoreo</span><strong>Gas MQ-2</strong></div>
+            <div><span>Detección</span><strong>Agua / lluvia</strong></div>
+            <div><span>Lectura</span><strong>Potenciómetro</strong></div>
+            <div><span>Alerta</span><strong>LED + buzzer</strong></div>
+            <div><span>Acceso</span><strong>RFID RC522</strong></div>
+            <div><span>Base de datos</span><strong>Supabase</strong></div>
+            <div><span>Dashboard</span><strong>Flask</strong></div>
+            <div><span>Gráficos</span><strong>Chart.js</strong></div>
+        </div>
+    </div>
+</section>
+{% endblock %}

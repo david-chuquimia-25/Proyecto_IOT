@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}Eventos - Casa Inteligente ESP32 IoT{% endblock %}
+
+{% block page_title %}Sección: Eventos{% endblock %}
+{% block page_subtitle %}Registro de alertas, lecturas, accesos y acciones del sistema{% endblock %}
+
+{% block content %}
+<section class="dashboard-grid">
+    <div class="status-card">
+        <div class="status-card-icon red">
+            <i class="bi bi-fire"></i>
+        </div>
+        <div>
+            <h3>Alertas de gas</h3>
+            <p>Eventos críticos</p>
+            <span class="badge danger" id="gas-events-count">Calculando</span>
+        </div>
+    </div>
+
+    <div class="status-card">
+        <div class="status-card-icon blue">
+            <i class="bi bi-droplet-half"></i>
+        </div>
+        <div>
+            <h3>Eventos de agua</h3>
+            <p>Lluvia / humedad</p>
+            <span class="badge info" id="rain-events-count">Calculando</span>
+        </div>
+    </div>
+
+    <div class="status-card">
+        <div class="status-card-icon purple">
+            <i class="bi bi-broadcast-pin"></i>
+        </div>
+        <div>
+            <h3>RFID</h3>
+            <p>Accesos autorizados</p>
+            <span class="badge success">UID probado</span>
+        </div>
+    </div>
+
+    <div class="status-card">
+        <div class="status-card-icon green">
+            <i class="bi bi-database-check"></i>
+        </div>
+        <div>
+            <h3>Lecturas</h3>
+            <p>Registros recibidos</p>
+            <span class="badge success" id="total-events-count">Activas</span>
+        </div>
+    </div>
+</section>
+
+<section class="content-grid bottom-layout">
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Eventos recientes</h3>
+                <p>Procesados a partir de los registros de Supabase</p>
+            </div>
+
+            <span class="badge info">Tiempo real</span>
+        </div>
+
+        <div class="manual-actions">
+            <button class="btn primary" type="button">
+                <i class="bi bi-list-ul"></i>
+                Todos
+            </button>
+
+            <button class="btn danger" type="button">
+                <i class="bi bi-exclamation-triangle"></i>
+                Críticos
+            </button>
+
+            <button class="btn warning" type="button">
+                <i class="bi bi-bell"></i>
+                Advertencias
+            </button>
+        </div>
+
+        <br>
+
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Fecha y hora</th>
+                        <th>Tipo</th>
+                        <th>Descripción</th>
+                        <th>Severidad</th>
+                    </tr>
+                </thead>
+                <tbody id="events-table-body">
+                    <tr>
+                        <td colspan="4">Cargando eventos...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Notificaciones activas</h3>
+                <p>Estados relevantes del sistema</p>
+            </div>
+        </div>
+
+        <ul class="system-list">
+            <li><span>Gas MQ-2</span><strong id="gas-summary">Esperando datos</strong></li>
+            <li><span>Agua / Lluvia</span><strong id="rain-summary">Esperando datos</strong></li>
+            <li><span>LED</span><strong id="led-summary">Esperando datos</strong></li>
+            <li><span>Buzzer</span><strong id="buzzer-summary">Esperando datos</strong></li>
+        </ul>
+
+        <div class="info-note">
+            <i class="bi bi-bell-fill"></i>
+            Las notificaciones se calculan con base en los umbrales y los datos más recientes.
+        </div>
+    </div>
+</section>
+
+<section class="content-grid two-columns">
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Clasificación de eventos</h3>
+                <p>Cómo interpreta el sistema cada lectura</p>
+            </div>
+        </div>
+
+        <ul class="system-list">
+            <li><span>gas_alert</span><strong>Gas detectado</strong></li>
+            <li><span>gas_normal</span><strong>Valor normal</strong></li>
+            <li><span>rain_detected</span><strong>Agua detectada</strong></li>
+            <li><span>dry</span><strong>Sistema seco</strong></li>
+            <li><span>pot_update</span><strong>Potenciómetro actualizado</strong></li>
+            <li><span>reading</span><strong>Lectura registrada</strong></li>
+        </ul>
+    </div>
+
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Modelo de eventos</h3>
+                <p>Base matemática del sistema</p>
+            </div>
+        </div>
+
+        <div class="info-note success">
+            <i class="bi bi-check-circle"></i>
+            El sistema usa detección por umbrales con histéresis para convertir lecturas analógicas en eventos binarios.
+        </div>
+
+        <ul class="system-list">
+            <li><span>Gas ON</span><strong>Mayor a 1000</strong></li>
+            <li><span>Gas OFF</span><strong>Menor a 950</strong></li>
+            <li><span>Agua ON</span><strong>Menor a 2800</strong></li>
+            <li><span>Agua OFF</span><strong>Mayor a 3200</strong></li>
+        </ul>
+    </div>
+</section>
+{% endblock %}

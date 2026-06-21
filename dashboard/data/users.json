@@ -1,0 +1,36 @@
+{
+  "users": [
+    {
+      "username": "admin",
+      "password": "scrypt:32768:8:1$FVNvpE9PKmWGprMy$50974a9bcd93ee61c97c4f9868aefcc51955660c44165b96f3b39446da5452706d26df5d0fc393f51bebdd8aa447fa964f39b600698ba20f9e62955a614307f8",
+      "name": "Administrador",
+      "role": "admin",
+      "email": "admin@localhost",
+      "created_at": "2024-01-01T00:00:00Z"
+    },
+    {
+      "username": "user",
+      "password": "scrypt:32768:8:1$QdMNjhfnUTj4Qo3B$0276c11629a18d6852a2d0f21e2f7baee9aab6822fbc0c2e6fa7433c6a5ec8c3b83897018b9768915377ca02136ec027a6aa2aa2d70163824a469f10f546f4b1",
+      "name": "Usuario",
+      "role": "user",
+      "email": "user@localhost",
+      "created_at": "2024-01-01T00:00:00Z"
+    },
+    {
+      "username": "demo",
+      "password": "scrypt:32768:8:1$TRIthcAYvvIZQiyW$f6d751eaed3965536e5ca59a8854ba02b2bcfbf276ee38623bd2aa201c16b399c66cfe36e7bc7f10f2a7426308b2ee8c1724c71d2c51736247b7876763228fcc",
+      "name": "Demo",
+      "role": "demo",
+      "email": "demo@localhost",
+      "created_at": "2024-01-01T00:00:00Z"
+    },
+    {
+      "username": "Dav",
+      "password": "scrypt:32768:8:1$vjVnpxCetF8UeTZ9$f2c574c5f0f1b6c47b791dc668d5dc069186b4813960949376f7ed9666736f783154557afbae9848995c4b66d0d800ec442296f36ce36bd242617f4f8ee1e6bb",
+      "name": "David",
+      "role": "user",
+      "email": "davch@gmail.com",
+      "created_at": "2026-06-17T01:46:51.546965"
+    }
+  ]
+}

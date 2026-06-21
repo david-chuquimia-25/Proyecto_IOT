@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block title %}Dispositivo - Casa Inteligente ESP32 IoT{% endblock %}
+
+{% block page_title %}Sección: Dispositivo{% endblock %}
+{% block page_subtitle %}Información técnica del ESP32, pines, módulos conectados y diagnóstico{% endblock %}
+
+{% block content %}
+<section class="dashboard-grid">
+    <div class="status-card">
+        <div class="status-card-icon green">
+            <i class="bi bi-cpu-fill"></i>
+        </div>
+        <div>
+            <h3>ESP32 DevKit</h3>
+            <p>Microcontrolador principal</p>
+            <span class="badge success">Operativo</span>
+        </div>
+    </div>
+
+    <div class="status-card">
+        <div class="status-card-icon blue">
+            <i class="bi bi-wifi"></i>
+        </div>
+        <div>
+            <h3>WiFi</h3>
+            <p>Conexión inalámbrica</p>
+            <span class="badge info">Activo</span>
+        </div>
+    </div>
+
+    <div class="status-card">
+        <div class="status-card-icon purple">
+            <i class="bi bi-cloud-check"></i>
+        </div>
+        <div>
+            <h3>Supabase</h3>
+            <p>Base de datos</p>
+            <span class="badge purple">sensor_data</span>
+        </div>
+    </div>
+
+    <div class="status-card">
+        <div class="status-card-icon orange">
+            <i class="bi bi-lightning-charge-fill"></i>
+        </div>
+        <div>
+            <h3>Alimentación</h3>
+            <p>USB / externa según módulo</p>
+            <span class="badge warning">GND común</span>
+        </div>
+    </div>
+</section>
+
+<section class="content-grid two-columns">
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Mapa de pines del ESP32</h3>
+                <p>Conexiones reales utilizadas en el proyecto</p>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Componente</th>
+                        <th>Pin ESP32</th>
+                        <th>Tipo</th>
+                        <th>Descripción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>MQ-2 Gas</td>
+                        <td><span class="badge warning">GPIO32</span></td>
+                        <td>ADC</td>
+                        <td>Lectura analógica AO</td>
+                    </tr>
+                    <tr>
+                        <td>Sensor agua/lluvia</td>
+                        <td><span class="badge info">GPIO34</span></td>
+                        <td>ADC</td>
+                        <td>Lectura analógica AO</td>
+                    </tr>
+                    <tr>
+                        <td>Potenciómetro</td>
+                        <td><span class="badge purple">GPIO35</span></td>
+                        <td>ADC</td>
+                        <td>Control analógico</td>
+                    </tr>
+                    <tr>
+                        <td>LED alerta</td>
+                        <td><span class="badge danger">GPIO22</span></td>
+                        <td>Salida</td>
+                        <td>Alerta visual por gas</td>
+                    </tr>
+                    <tr>
+                        <td>Buzzer</td>
+                        <td><span class="badge warning">GPIO27</span></td>
+                        <td>Salida</td>
+                        <td>Alarma y timbre</td>
+                    </tr>
+                    <tr>
+                        <td>Botón</td>
+                        <td><span class="badge neutral">GPIO25</span></td>
+                        <td>Entrada</td>
+                        <td>Timbre físico</td>
+                    </tr>
+                    <tr>
+                        <td>RFID SDA/SS</td>
+                        <td><span class="badge info">GPIO5</span></td>
+                        <td>SPI</td>
+                        <td>Selección del RC522</td>
+                    </tr>
+                    <tr>
+                        <td>RFID SCK</td>
+                        <td><span class="badge info">GPIO18</span></td>
+                        <td>SPI</td>
+                        <td>Reloj SPI</td>
+                    </tr>
+                    <tr>
+                        <td>RFID MOSI</td>
+                        <td><span class="badge info">GPIO23</span></td>
+                        <td>SPI</td>
+                        <td>Datos ESP32 → RFID</td>
+                    </tr>
+                    <tr>
+                        <td>RFID MISO</td>
+                        <td><span class="badge info">GPIO19</span></td>
+                        <td>SPI</td>
+                        <td>Datos RFID → ESP32</td>
+                    </tr>
+                    <tr>
+                        <td>RFID RST</td>
+                        <td><span class="badge info">GPIO16</span></td>
+                        <td>Digital</td>
+                        <td>Reset del módulo</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Diagnóstico del sistema</h3>
+                <p>Estado de módulos principales</p>
+            </div>
+        </div>
+
+        <ul class="system-list">
+            <li><span>Device ID</span><strong>esp32_001</strong></li>
+            <li><span>Tabla Supabase</span><strong>sensor_data</strong></li>
+            <li><span>MicroPython</span><strong>ESP32</strong></li>
+            <li><span>WiFi</span><strong>Operativo</strong></li>
+            <li><span>API Flask</span><strong>Operativa</strong></li>
+            <li><span>Dashboard</span><strong>Activo</strong></li>
+            <li><span>RFID UID</span><strong>3CB70939</strong></li>
+        </ul>
+
+        <div class="info-note success">
+            <i class="bi bi-check-circle-fill"></i>
+            El sistema está preparado para monitoreo y defensa técnica.
+        </div>
+    </div>
+</section>
+
+<section class="content-grid two-columns">
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Módulos conectados</h3>
+                <p>Componentes físicos del circuito</p>
+            </div>
+        </div>
+
+        <div class="threshold-grid">
+            <div><span>Entrada</span><strong>MQ-2</strong></div>
+            <div><span>Entrada</span><strong>Agua</strong></div>
+            <div><span>Entrada</span><strong>Potenciómetro</strong></div>
+            <div><span>Entrada</span><strong>Botón</strong></div>
+            <div><span>Salida</span><strong>LED</strong></div>
+            <div><span>Salida</span><strong>Buzzer</strong></div>
+            <div><span>Acceso</span><strong>RFID</strong></div>
+            <div><span>Opcional</span><strong>Servos</strong></div>
+        </div>
+    </div>
+
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Recomendaciones eléctricas</h3>
+                <p>Para evitar fallos durante la presentación</p>
+            </div>
+        </div>
+
+        <ul class="system-list">
+            <li><span>RFID RC522</span><strong>3.3V</strong></li>
+            <li><span>Servos</span><strong>5V externo</strong></li>
+            <li><span>Sensores</span><strong>GND común</strong></li>
+            <li><span>ESP32</span><strong>USB estable</strong></li>
+        </ul>
+
+        <div class="info-note">
+            <i class="bi bi-exclamation-triangle"></i>
+            No alimentar servos desde el pin 3.3V del ESP32. Sí, ya aprendimos esa lección por las malas.
+        </div>
+    </div>
+</section>
+{% endblock %}

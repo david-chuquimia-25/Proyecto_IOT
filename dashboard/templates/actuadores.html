@@ -1,0 +1,359 @@
+{% extends "base.html" %}
+
+{% block title %}Actuadores - Casa Inteligente ESP32 IoT{% endblock %}
+
+{% block page_title %}Sección: Actuadores{% endblock %}
+{% block page_subtitle %}Estado de salidas físicas, alertas y componentes de respuesta del sistema{% endblock %}
+
+{% block content %}
+<section class="dashboard-grid">
+    <div class="status-card">
+        <div class="status-card-icon red">
+            <i class="bi bi-lightbulb-fill"></i>
+        </div>
+        <div>
+            <h3>LED de alerta</h3>
+            <p>GPIO22</p>
+            <span class="badge neutral" id="led-status">OFF</span>
+        </div>
+    </div>
+
+    <div class="status-card">
+        <div class="status-card-icon orange">
+            <i class="bi bi-volume-up-fill"></i>
+        </div>
+        <div>
+            <h3>Buzzer</h3>
+            <p>GPIO27</p>
+            <span class="badge neutral" id="buzzer-status">OFF</span>
+        </div>
+    </div>
+
+    <div class="status-card">
+        <div class="status-card-icon purple">
+            <i class="bi bi-bell-fill"></i>
+        </div>
+        <div>
+            <h3>Timbre</h3>
+            <p>Botón GPIO25</p>
+            <span class="badge success">Listo</span>
+        </div>
+    </div>
+
+    <div class="status-card">
+        <div class="status-card-icon blue">
+            <i class="bi bi-diagram-3-fill"></i>
+        </div>
+        <div>
+            <h3>Servos</h3>
+            <p>Actuadores opcionales</p>
+            <span class="badge warning">Simulados</span>
+        </div>
+    </div>
+</section>
+
+<section class="sensor-grid">
+    <article class="sensor-card">
+        <div class="sensor-header">
+            <div class="sensor-icon red">
+                <i class="bi bi-lightbulb-fill"></i>
+            </div>
+            <div>
+                <h3>LED de alerta</h3>
+                <p>Salida digital GPIO22</p>
+            </div>
+        </div>
+
+        <div class="sensor-value">
+            <span id="led-status-text">OFF</span>
+            <small>estado</small>
+        </div>
+
+        <span class="badge neutral" id="led-status-card">Apagado</span>
+
+        <div class="info-note">
+            <i class="bi bi-exclamation-triangle"></i>
+            Se activa automáticamente cuando el MQ-2 detecta gas.
+        </div>
+    </article>
+
+    <article class="sensor-card">
+        <div class="sensor-header">
+            <div class="sensor-icon orange">
+                <i class="bi bi-volume-up-fill"></i>
+            </div>
+            <div>
+                <h3>Buzzer</h3>
+                <p>Salida digital GPIO27</p>
+            </div>
+        </div>
+
+        <div class="sensor-value">
+            <span id="buzzer-status-text">OFF</span>
+            <small>estado</small>
+        </div>
+
+        <span class="badge neutral" id="buzzer-status-card">Silenciado</span>
+
+        <div class="info-note">
+            <i class="bi bi-soundwave"></i>
+            Funciona como alarma de gas y también como timbre del botón físico.
+        </div>
+    </article>
+
+    <article class="sensor-card">
+        <div class="sensor-header">
+            <div class="sensor-icon purple">
+                <i class="bi bi-bell-fill"></i>
+            </div>
+            <div>
+                <h3>Timbre</h3>
+                <p>Botón GPIO25</p>
+            </div>
+        </div>
+
+        <div class="sensor-value">
+            <span id="button-status">Libre</span>
+            <small>entrada</small>
+        </div>
+
+        <span class="badge success">Disponible</span>
+
+        <div class="info-note">
+            <i class="bi bi-hand-index-thumb"></i>
+            Al presionar el botón físico, el buzzer emite un sonido corto.
+        </div>
+    </article>
+
+    <article class="sensor-card">
+        <div class="sensor-header">
+            <div class="sensor-icon blue">
+                <i class="bi bi-door-open"></i>
+            </div>
+            <div>
+                <h3>Servo puerta</h3>
+                <p>Opcional / simulado</p>
+            </div>
+        </div>
+
+        <div class="sensor-value">
+            <span>Standby</span>
+            <small>modo</small>
+        </div>
+
+        <span class="badge warning">No integrado</span>
+
+        <div class="info-note">
+            <i class="bi bi-info-circle"></i>
+            Puede representar apertura de puerta con RFID si se conecta alimentación externa de 5V.
+        </div>
+    </article>
+
+    <article class="sensor-card">
+        <div class="sensor-header">
+            <div class="sensor-icon blue">
+                <i class="bi bi-cloud-rain-heavy"></i>
+            </div>
+            <div>
+                <h3>Servo tendedero</h3>
+                <p>Opcional / simulado</p>
+            </div>
+        </div>
+
+        <div class="sensor-value">
+            <span>Standby</span>
+            <small>modo</small>
+        </div>
+
+        <span class="badge warning">No integrado</span>
+
+        <div class="info-note">
+            <i class="bi bi-info-circle"></i>
+            Puede simular la protección de ropa cuando se detecta lluvia.
+        </div>
+    </article>
+</section>
+
+<section class="content-grid two-columns">
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Controles manuales visuales</h3>
+                <p>Botones preparados para futuras acciones desde Flask</p>
+            </div>
+        </div>
+
+        <div class="manual-actions">
+            {% if user.role == 'admin' %}
+            <button class="btn primary" type="button" onclick="sendCommand('BUZZER_TEST')">
+                <i class="bi bi-volume-up"></i>
+                Probar buzzer
+            </button>
+
+            <button class="btn warning" type="button" onclick="sendCommand('LED_TEST')">
+                <i class="bi bi-lightbulb"></i>
+                Probar LED
+            </button>
+
+            <button class="btn success" type="button" onclick="sendCommand('ALARM_MUTE')">
+                <i class="bi bi-volume-mute"></i>
+                Silenciar alarma
+            </button>
+
+            <button class="btn info" type="button" onclick="sendCommand('ALARM_RESUME')">
+                <i class="bi bi-volume-up"></i>
+                Reanudar alarma
+            </button>
+            {% else %}
+            <div class="info-note error">
+                <i class="bi bi-shield-lock"></i>
+                Solo administradores pueden enviar comandos a los actuadores.
+            </div>
+            {% endif %}
+        </div>
+
+        {% if user.role == 'admin' %}
+        <div id="command-status" class="command-status" style="display: none;">
+            <span id="command-message"></span>
+        </div>
+        {% endif %}
+
+        <div class="info-note">
+            <i class="bi bi-tools"></i>
+            Estos controles envían comandos al ESP32 a través de Supabase.
+        </div>
+    </div>
+
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Resumen de salidas</h3>
+                <p>Relación entre sensores y actuadores</p>
+            </div>
+        </div>
+
+        <ul class="system-list">
+            <li><span>Gas detectado</span><strong>LED + Buzzer</strong></li>
+            <li><span>Botón presionado</span><strong>Buzzer corto</strong></li>
+            <li><span>RFID permitido</span><strong>Servo/LED opcional</strong></li>
+            <li><span>Agua detectada</span><strong>Servo/alerta opcional</strong></li>
+        </ul>
+
+        <div class="info-note success">
+            <i class="bi bi-check-circle-fill"></i>
+            El sistema prioriza estabilidad: los servos se consideran opcionales por consumo eléctrico.
+        </div>
+    </div>
+</section>
+
+<section class="content-grid bottom-layout">
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Registro reciente de actuadores</h3>
+                <p>Eventos interpretados desde el sistema</p>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Hora</th>
+                        <th>Actuador</th>
+                        <th>Acción</th>
+                        <th>Detalle</th>
+                    </tr>
+                </thead>
+                <tbody id="events-table-body">
+                    <tr>
+                        <td colspan="4">Cargando eventos...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Notas técnicas</h3>
+                <p>Recomendaciones de conexión</p>
+            </div>
+        </div>
+
+        <ul class="system-list">
+            <li><span>LED</span><strong>GPIO22</strong></li>
+            <li><span>Buzzer</span><strong>GPIO27</strong></li>
+            <li><span>Botón</span><strong>GPIO25</strong></li>
+            <li><span>Servos</span><strong>5V externo</strong></li>
+        </ul>
+
+        <div class="info-note">
+            <i class="bi bi-exclamation-triangle"></i>
+            No alimentar servos desde 3.3V del ESP32. El drama eléctrico no es parte del diseño.
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function sendCommand(command) {
+    const commandStatus = document.getElementById('command-status');
+    const commandMessage = document.getElementById('command-message');
+
+    try {
+        const response = await fetch('/api/commands', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                device_id: 'esp32_001',
+                command: command,
+                value: '1'
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            commandStatus.style.display = 'block';
+            commandStatus.className = 'command-status success';
+            commandMessage.textContent = `Comando "${command}" enviado correctamente`;
+            
+            // Ocultar mensaje después de 3 segundos
+            setTimeout(() => {
+                commandStatus.style.display = 'none';
+            }, 3000);
+        } else {
+            commandStatus.style.display = 'block';
+            commandStatus.className = 'command-status error';
+            commandMessage.textContent = `Error: ${data.message}`;
+        }
+    } catch (error) {
+        commandStatus.style.display = 'block';
+        commandStatus.className = 'command-status error';
+        commandMessage.textContent = `Error de conexión: ${error.message}`;
+    }
+}
+
+// Cargar último comando al iniciar la página
+async function loadLatestCommand() {
+    try {
+        const response = await fetch('/api/commands/latest');
+        const data = await response.json();
+
+        if (data.success && data.command) {
+            console.log('Último comando:', data.command);
+        }
+    } catch (error) {
+        console.error('Error cargando último comando:', error);
+    }
+}
+
+// Cargar último comando al iniciar
+document.addEventListener('DOMContentLoaded', loadLatestCommand);
+</script>
+{% endblock %}

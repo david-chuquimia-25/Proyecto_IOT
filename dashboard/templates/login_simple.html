@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Smart Home IoT</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --blue: #2563eb;
+            --blue-2: #3b82f6;
+            --blue-3: #60a5fa;
+            --purple: #6d28d9;
+            --purple-2: #7c3aed;
+            --green: #22c55e;
+            --red: #ef4444;
+
+            --text-dark: #0f172a;
+            --muted: #64748b;
+            --border: #d8e0ec;
+            --soft-bg: #f7f9fd;
+
+            --shadow-card: 0 28px 70px rgba(15, 23, 42, 0.16);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            min-height: 100%;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: var(--text-dark);
+            background: #f8fafc;
+        }
+
+        body {
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .login-page {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 55% 45%;
+            background: var(--soft-bg);
+        }
+
+        /* ============================================================
+           LADO IZQUIERDO
+        ============================================================ */
+
+        .login-left {
+            position: relative;
+            overflow: hidden;
+            padding: 46px 42px 48px;
+            color: #ffffff;
+            background:
+                linear-gradient(90deg, rgba(2, 6, 23, 0.98) 0%, rgba(5, 18, 55, 0.94) 48%, rgba(8, 25, 73, 0.82) 100%),
+                radial-gradient(circle at 68% 38%, rgba(37, 99, 235, 0.36), transparent 30%),
+                radial-gradient(circle at 72% 74%, rgba(124, 58, 237, 0.30), transparent 36%),
+                #020617;
+        }
+
+        .login-left::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(90deg, rgba(2, 6, 23, 0.72) 0%, rgba(2, 6, 23, 0.46) 45%, rgba(2, 6, 23, 0.14) 100%),
+                linear-gradient(180deg, rgba(2, 6, 23, 0.05), rgba(2, 6, 23, 0.36)),
+                url("{{ url_for('static', filename='img/login-smart-home-bg.jpeg') }}");
+            background-size: cover;
+            background-position: center center;
+            opacity: 1;
+            pointer-events: none;
+        }
+
+        .login-left::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(circle at 74% 38%, rgba(99, 102, 241, 0.95) 0 2px, transparent 3px),
+                radial-gradient(circle at 64% 33%, rgba(147, 197, 253, 0.86) 0 2px, transparent 3px),
+                radial-gradient(circle at 58% 44%, rgba(147, 197, 253, 0.82) 0 2px, transparent 3px),
+                radial-gradient(circle at 70% 55%, rgba(147, 197, 253, 0.76) 0 2px, transparent 3px),
+                radial-gradient(circle at 82% 47%, rgba(147, 197, 253, 0.78) 0 2px, transparent 3px),
+                linear-gradient(120deg, transparent 0 57%, rgba(96, 165, 250, 0.16) 57.1% 57.25%, transparent 57.35% 100%),
+                linear-gradient(60deg, transparent 0 62%, rgba(96, 165, 250, 0.12) 62.1% 62.25%, transparent 62.35% 100%),
+                linear-gradient(155deg, transparent 0 66%, rgba(96, 165, 250, 0.12) 66.1% 66.25%, transparent 66.35% 100%);
+            opacity: 0.46;
+            pointer-events: none;
+        }
+
+        .left-content {
+            position: relative;
+            z-index: 3;
+            max-width: 630px;
+            min-height: calc(100vh - 94px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 62px;
+        }
+
+        .brand-icon {
+            width: 46px;
+            height: 46px;
+            display: grid;
+            place-items: center;
+            color: #60a5fa;
+            font-size: 36px;
+            filter: drop-shadow(0 0 18px rgba(59, 130, 246, 0.65));
+        }
+
+        .brand span {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .hero-title {
+            margin: 0;
+            max-width: 560px;
+            font-size: clamp(38px, 4.6vw, 54px);
+            line-height: 1.07;
+            letter-spacing: -0.055em;
+            font-weight: 900;
+        }
+
+        .hero-title .gradient-text {
+            background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 42%, #8b5cf6 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero-copy {
+            margin: 22px 0 34px;
+            max-width: 535px;
+            font-size: 16.5px;
+            line-height: 1.65;
+            color: rgba(226, 232, 240, 0.92);
+        }
+
+        .benefits {
+            display: grid;
+            gap: 22px;
+            max-width: 520px;
+        }
+
+        .benefit {
+            display: grid;
+            grid-template-columns: 58px 1fr;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .benefit-icon {
+            width: 58px;
+            height: 58px;
+            border-radius: 18px;
+            display: grid;
+            place-items: center;
+            color: #93c5fd;
+            font-size: 27px;
+            background: rgba(37, 99, 235, 0.18);
+            border: 1px solid rgba(96, 165, 250, 0.24);
+            box-shadow:
+                inset 0 0 26px rgba(59, 130, 246, 0.12),
+                0 16px 34px rgba(2, 6, 23, 0.26);
+            backdrop-filter: blur(14px);
+        }
+
+        .benefit h3 {
+            margin: 0 0 4px;
+            font-size: 16px;
+            font-weight: 850;
+        }
+
+        .benefit p {
+            margin: 0;
+            max-width: 410px;
+            color: rgba(226, 232, 240, 0.78);
+            font-size: 14px;
+            line-height: 1.45;
+        }
+
+        .security-note {
+            margin-top: auto;
+            width: fit-content;
+            max-width: 420px;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 16px 20px;
+            border-radius: 16px;
+            color: rgba(248, 250, 252, 0.92);
+            background: rgba(15, 23, 42, 0.42);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            backdrop-filter: blur(18px);
+            box-shadow: 0 20px 42px rgba(2, 6, 23, 0.28);
+        }
+
+        .security-note i {
+            font-size: 25px;
+            color: #c7d2fe;
+        }
+
+
+        /* ============================================================
+           LADO DERECHO
+        ============================================================ */
+
+        .login-right {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 46px 38px;
+            background:
+                radial-gradient(circle at 15% 12%, rgba(37, 99, 235, 0.06), transparent 28%),
+                radial-gradient(circle at 88% 82%, rgba(124, 58, 237, 0.08), transparent 32%),
+                linear-gradient(135deg, #f8fafc, #f1f5f9);
+        }
+
+        .login-card {
+            width: min(100%, 510px);
+            padding: 36px 36px 32px;
+            border-radius: 24px;
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid rgba(203, 213, 225, 0.82);
+            box-shadow: var(--shadow-card);
+            backdrop-filter: blur(22px);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .login-logo {
+            width: 66px;
+            height: 66px;
+            margin: 0 auto 20px;
+            border-radius: 18px;
+            display: grid;
+            place-items: center;
+            color: #ffffff;
+            font-size: 36px;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            box-shadow: 0 18px 34px rgba(37, 99, 235, 0.34);
+        }
+
+        .login-header h1 {
+            margin: 0;
+            font-size: 30px;
+            line-height: 1.1;
+            font-weight: 900;
+            letter-spacing: -0.04em;
+        }
+
+        .login-header p {
+            margin: 8px 0 0;
+            color: var(--muted);
+            font-size: 15px;
+        }
+
+        .flash-area {
+            margin-bottom: 18px;
+        }
+
+        .flash-message {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 13px 15px;
+            border-radius: 13px;
+            font-size: 14px;
+            font-weight: 800;
+            border: 1px solid transparent;
+        }
+
+        .flash-message.error {
+            color: #991b1b;
+            background: #fef2f2;
+            border-color: #fecaca;
+        }
+
+        .flash-message.success {
+            color: #166534;
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+        }
+
+        .flash-message.info {
+            color: #1d4ed8;
+            background: #eff6ff;
+            border-color: #bfdbfe;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #172033;
+            font-weight: 850;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 18px;
+        }
+
+        .input-icon.left {
+            left: 16px;
+        }
+
+        .input-icon.right {
+            right: 16px;
+            cursor: pointer;
+        }
+
+        .input-field {
+            width: 100%;
+            height: 50px;
+            padding: 0 48px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            color: #0f172a;
+            background: rgba(255, 255, 255, 0.86);
+            font-size: 15px;
+            outline: none;
+            transition: 0.18s ease;
+            box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.035);
+        }
+
+        .input-field::placeholder {
+            color: #94a3b8;
+        }
+
+        .input-field:focus {
+            border-color: #3b82f6;
+            box-shadow:
+                0 0 0 4px rgba(59, 130, 246, 0.12),
+                inset 0 1px 2px rgba(15, 23, 42, 0.035);
+        }
+
+        .form-options {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin: 0 0 22px;
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        .remember {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .remember input {
+            width: 16px;
+            height: 16px;
+            accent-color: #2563eb;
+        }
+
+        .forgot-link {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 750;
+        }
+
+        .login-button {
+            width: 100%;
+            height: 54px;
+            border: none;
+            border-radius: 10px;
+            color: #ffffff;
+            background: linear-gradient(135deg, #2563eb, #6d28d9);
+            font-size: 16px;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            box-shadow: 0 16px 30px rgba(37, 99, 235, 0.30);
+            transition: 0.2s ease;
+        }
+
+        .login-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 22px 40px rgba(37, 99, 235, 0.34);
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 25px 0 16px;
+            color: #64748b;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: "";
+            height: 1px;
+            flex: 1;
+            background: #dbe3ef;
+        }
+
+        .demo-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 11px;
+        }
+
+        .demo-card {
+            border: 1px solid #dbe3ef;
+            border-radius: 12px;
+            padding: 12px;
+            min-height: 62px;
+            background: rgba(255, 255, 255, 0.72);
+            display: grid;
+            grid-template-columns: 34px 1fr;
+            gap: 10px;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.18s ease;
+        }
+
+        .demo-card:hover {
+            transform: translateY(-2px);
+            border-color: #93c5fd;
+            box-shadow: 0 12px 26px rgba(37, 99, 235, 0.12);
+        }
+
+        .demo-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 999px;
+            display: grid;
+            place-items: center;
+            color: #ffffff;
+            font-size: 17px;
+        }
+
+        .demo-avatar.admin {
+            background: linear-gradient(135deg, #2563eb, #3b82f6);
+        }
+
+        .demo-avatar.user {
+            background: linear-gradient(135deg, #16a34a, #22c55e);
+        }
+
+        .demo-avatar.demo {
+            background: linear-gradient(135deg, #6d28d9, #8b5cf6);
+        }
+
+        .demo-card strong {
+            display: block;
+            color: #0f172a;
+            font-size: 14px;
+            line-height: 1.1;
+        }
+
+        .demo-card span {
+            display: block;
+            color: #64748b;
+            font-size: 12.5px;
+            margin-top: 3px;
+        }
+
+        .safe-box {
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 14px 16px;
+            border-radius: 13px;
+            background: rgba(241, 245, 249, 0.82);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+        }
+
+        .safe-box i {
+            font-size: 27px;
+            color: #22c55e;
+        }
+
+        .safe-box strong {
+            display: block;
+            font-size: 14px;
+            color: #334155;
+        }
+
+        .safe-box span {
+            display: block;
+            margin-top: 2px;
+            color: #64748b;
+            font-size: 12.8px;
+            line-height: 1.35;
+        }
+
+        /* ============================================================
+           RESPONSIVE
+        ============================================================ */
+
+        @media (max-width: 1120px) {
+            .login-page {
+                grid-template-columns: 1fr;
+            }
+
+            .login-left {
+                min-height: 680px;
+            }
+
+            .left-content {
+                min-height: 590px;
+            }
+
+            .login-right {
+                min-height: auto;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .login-left {
+                padding: 34px 24px;
+                min-height: 650px;
+            }
+
+            .brand {
+                margin-bottom: 46px;
+            }
+
+            .hero-title {
+                font-size: 39px;
+            }
+
+            .hero-copy {
+                font-size: 15px;
+            }
+
+            .benefit {
+                grid-template-columns: 50px 1fr;
+            }
+
+            .benefit-icon {
+                width: 50px;
+                height: 50px;
+                font-size: 23px;
+            }
+
+            .security-note {
+                margin-top: 36px;
+                width: 100%;
+            }
+
+            .login-right {
+                padding: 34px 20px;
+            }
+
+            .login-card {
+                padding: 28px 20px;
+                border-radius: 22px;
+            }
+
+            .demo-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-options {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+        }
+    </style>
+</head>
+
+<body>
+    <main class="login-page">
+        <section class="login-left">
+
+            <div class="left-content">
+                <div class="brand">
+                    <div class="brand-icon">
+                        <i class="bi bi-house-door"></i>
+                    </div>
+                    <span>Smart Home IoT</span>
+                </div>
+
+                <div>
+                    <h1 class="hero-title">
+                        Monitoreo <br>
+                        <span class="gradient-text">inteligente</span> del hogar
+                    </h1>
+
+                    <p class="hero-copy">
+                        Supervisa tus dispositivos y sensores en tiempo real desde cualquier lugar.
+                        Seguridad, eficiencia y control en una sola plataforma.
+                    </p>
+
+                    <div class="benefits">
+                        <div class="benefit">
+                            <div class="benefit-icon">
+                                <i class="bi bi-broadcast-pin"></i>
+                            </div>
+                            <div>
+                                <h3>Sensores en tiempo real</h3>
+                                <p>Datos precisos al instante para decisiones más inteligentes.</p>
+                            </div>
+                        </div>
+
+                        <div class="benefit">
+                            <div class="benefit-icon">
+                                <i class="bi bi-bell"></i>
+                            </div>
+                            <div>
+                                <h3>Alertas automáticas</h3>
+                                <p>Notificaciones inmediatas ante cualquier evento relevante.</p>
+                            </div>
+                        </div>
+
+                        <div class="benefit">
+                            <div class="benefit-icon">
+                                <i class="bi bi-shield-check"></i>
+                            </div>
+                            <div>
+                                <h3>Panel seguro</h3>
+                                <p>Acceso protegido y cifrado para tu total tranquilidad.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="security-note">
+                    <i class="bi bi-shield-check"></i>
+                    <span>Controla tu hogar. Protege lo que más importa.</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="login-right">
+            <div class="login-card">
+                <div class="login-header">
+                    <div class="login-logo">
+                        <i class="bi bi-house-door"></i>
+                    </div>
+                    <h1>IoT Dashboard</h1>
+                    <p>Sistema de monitoreo en tiempo real</p>
+                </div>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="flash-area">
+                            {% for category, message in messages %}
+                                <div class="flash-message {{ category }}">
+                                    {% if category == 'error' %}
+                                        <i class="bi bi-x-circle-fill"></i>
+                                    {% elif category == 'success' %}
+                                        <i class="bi bi-check-circle-fill"></i>
+                                    {% else %}
+                                        <i class="bi bi-info-circle-fill"></i>
+                                    {% endif %}
+                                    <span>{{ message }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <form method="POST" action="{{ url_for('login') }}">
+                    <div class="form-group">
+                        <label class="form-label" for="username">Usuario</label>
+                        <div class="input-wrap">
+                            <i class="bi bi-person input-icon left"></i>
+                            <input
+                                class="input-field"
+                                type="text"
+                                id="username"
+                                name="username"
+                                placeholder="Ingresa tu usuario"
+                                required
+                                autocomplete="username"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="password">Contraseña</label>
+                        <div class="input-wrap">
+                            <i class="bi bi-lock input-icon left"></i>
+                            <input
+                                class="input-field"
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Ingresa tu contraseña"
+                                required
+                                autocomplete="current-password"
+                            >
+                            <i class="bi bi-eye input-icon right" id="toggle-password" role="button" aria-label="Mostrar contraseña"></i>
+                        </div>
+                    </div>
+
+                    <div class="form-options">
+                        <label class="remember">
+                            <input type="checkbox" name="remember">
+                            <span>Recordarme</span>
+                        </label>
+
+                        <a href="#" class="forgot-link">¿Olvidaste tu contraseña?</a>
+                    </div>
+
+                    <button type="submit" class="login-button">
+                        <span>Iniciar sesión</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </button>
+                </form>
+
+                <div style="text-align: center; margin: 20px 0;">
+                    <a href="{{ url_for('register') }}" style="color: #2563eb; text-decoration: none; font-weight: 600; font-size: 14px;">
+                        ¿No tienes cuenta? <span style="text-decoration: underline;">Crear cuenta</span>
+                    </a>
+                </div>
+
+                <div style="margin: 20px 0;">
+                    <a href="{{ url_for('register') }}" class="login-button" style="background: linear-gradient(135deg, #22c55e, #16a34a); text-decoration: none;">
+                        <i class="bi bi-person-plus"></i>
+                        <span>Crear cuenta nueva</span>
+                    </a>
+                </div>
+
+                <div class="divider">
+                    <span>o usa una cuenta de demostración</span>
+                </div>
+
+                <p style="text-align: center; color: #64748b; font-size: 13px; margin: 0 0 16px;">
+                    También puedes crear una cuenta nueva como usuario o demo.
+                </p>
+
+                <div class="demo-grid">
+                    <div class="demo-card" data-user="admin" data-pass="admin123">
+                        <div class="demo-avatar admin">
+                            <i class="bi bi-person"></i>
+                        </div>
+                        <div>
+                            <strong>Administrador</strong>
+                            <span>admin / admin123</span>
+                        </div>
+                    </div>
+
+                    <div class="demo-card" data-user="user" data-pass="user123">
+                        <div class="demo-avatar user">
+                            <i class="bi bi-person"></i>
+                        </div>
+                        <div>
+                            <strong>Usuario</strong>
+                            <span>user / user123</span>
+                        </div>
+                    </div>
+
+                    <div class="demo-card" data-user="demo" data-pass="demo123">
+                        <div class="demo-avatar demo">
+                            <i class="bi bi-person"></i>
+                        </div>
+                        <div>
+                            <strong>Demo</strong>
+                            <span>demo / demo123</span>
+                        </div>
+                    </div>
+                </div>
+
+                <p style="text-align: center; color: #94a3b8; font-size: 12px; margin: 12px 0 0; font-style: italic;">
+                    Estas cuentas son solo para demostración rápida.
+                </p>
+
+                <div class="safe-box">
+                    <i class="bi bi-shield-check"></i>
+                    <div>
+                        <strong>Conexión segura</strong>
+                        <span>Tus datos están protegidos con cifrado de extremo a extremo.</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const togglePassword = document.getElementById("toggle-password");
+        const passwordInput = document.getElementById("password");
+
+        if (togglePassword && passwordInput) {
+            togglePassword.addEventListener("click", () => {
+                const isPassword = passwordInput.type === "password";
+
+                passwordInput.type = isPassword ? "text" : "password";
+
+                togglePassword.classList.toggle("bi-eye");
+                togglePassword.classList.toggle("bi-eye-slash");
+            });
+        }
+
+        document.querySelectorAll(".demo-card").forEach(card => {
+            card.addEventListener("click", () => {
+                const user = card.dataset.user;
+                const pass = card.dataset.pass;
+
+                const usernameInput = document.getElementById("username");
+                const passwordInput = document.getElementById("password");
+
+                if (usernameInput && passwordInput) {
+                    usernameInput.value = user;
+                    passwordInput.value = pass;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

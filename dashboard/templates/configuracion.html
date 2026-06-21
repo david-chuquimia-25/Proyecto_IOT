@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block title %}Configuración - Casa Inteligente ESP32 IoT{% endblock %}
+
+{% block page_title %}Sección: Configuración{% endblock %}
+{% block page_subtitle %}Parámetros visuales del sistema, umbrales, conexión y servicios{% endblock %}
+
+{% block content %}
+<section class="dashboard-grid">
+    <div class="status-card">
+        <div class="status-card-icon blue">
+            <i class="bi bi-wifi"></i>
+        </div>
+        <div>
+            <h3>WiFi</h3>
+            <p>Redes configuradas</p>
+            <span class="badge info">3 redes</span>
+        </div>
+    </div>
+
+    <div class="status-card">
+        <div class="status-card-icon purple">
+            <i class="bi bi-cloud-check"></i>
+        </div>
+        <div>
+            <h3>Supabase</h3>
+            <p>Backend en la nube</p>
+            <span class="badge purple">Configurado</span>
+        </div>
+    </div>
+
+    <div class="status-card">
+        <div class="status-card-icon orange">
+            <i class="bi bi-sliders"></i>
+        </div>
+        <div>
+            <h3>Umbrales</h3>
+            <p>Gas y agua</p>
+            <span class="badge warning">Histéresis</span>
+        </div>
+    </div>
+
+    <div class="status-card">
+        <div class="status-card-icon green">
+            <i class="bi bi-shield-check"></i>
+        </div>
+        <div>
+            <h3>RFID</h3>
+            <p>UID autorizado</p>
+            <span class="badge success">3CB70939</span>
+        </div>
+    </div>
+</section>
+
+<section class="content-grid two-columns">
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Configuración WiFi</h3>
+                <p>Redes usadas por el ESP32</p>
+            </div>
+        </div>
+
+        <ul class="system-list">
+            <li><span>Red principal</span><strong>AXS_2.4G_SXkUj6</strong></li>
+            <li><span>Red secundaria</span><strong>UCB</strong></li>
+            <li><span>Red alternativa</span><strong>David</strong></li>
+            <li><span>Estado</span><strong>Conexión automática</strong></li>
+        </ul>
+
+        <div class="manual-actions">
+            <button class="btn primary" type="button">
+                <i class="bi bi-wifi"></i>
+                Probar conexión
+            </button>
+            <button class="btn warning" type="button">
+                <i class="bi bi-arrow-clockwise"></i>
+                Reconectar
+            </button>
+        </div>
+
+        <div class="info-note">
+            <i class="bi bi-info-circle"></i>
+            Esta sección es visual. La conexión real la gestiona el código MicroPython del ESP32.
+        </div>
+    </div>
+
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Supabase / API</h3>
+                <p>Configuración de base de datos</p>
+            </div>
+        </div>
+
+        <ul class="system-list">
+            <li><span>Tabla</span><strong>sensor_data</strong></li>
+            <li><span>Device ID</span><strong>esp32_001</strong></li>
+            <li><span>Clave</span><strong>••••••••••••••••</strong></li>
+            <li><span>Estado</span><strong>Sincronizado</strong></li>
+        </ul>
+
+        <div class="manual-actions">
+            <button class="btn primary" type="button">
+                <i class="bi bi-cloud-check"></i>
+                Probar API
+            </button>
+        </div>
+
+        <div class="info-note success">
+            <i class="bi bi-check-circle-fill"></i>
+            La clave de Supabase no se muestra en el frontend.
+        </div>
+    </div>
+</section>
+
+<section class="content-grid two-columns">
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Umbrales del modelo</h3>
+                <p>Detección por umbrales con histéresis</p>
+            </div>
+        </div>
+
+        <div class="threshold-grid">
+            <div>
+                <span>Gas ON</span>
+                <strong>1000</strong>
+            </div>
+            <div>
+                <span>Gas OFF</span>
+                <strong>950</strong>
+            </div>
+            <div>
+                <span>Agua ON</span>
+                <strong>2800</strong>
+            </div>
+            <div>
+                <span>Agua OFF</span>
+                <strong>3200</strong>
+            </div>
+        </div>
+
+        <div class="manual-actions">
+            <button class="btn primary" type="button">
+                <i class="bi bi-save"></i>
+                Guardar configuración
+            </button>
+            <button class="btn danger" type="button">
+                <i class="bi bi-arrow-counterclockwise"></i>
+                Restaurar valores
+            </button>
+        </div>
+
+        <div class="info-note">
+            <i class="bi bi-sliders"></i>
+            Los valores están calibrados según las pruebas reales del sensor MQ-2 y el sensor de agua.
+        </div>
+    </div>
+
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>RFID y módulos opcionales</h3>
+                <p>Parámetros de acceso y actuadores</p>
+            </div>
+        </div>
+
+        <ul class="system-list">
+            <li><span>UID autorizado</span><strong>3CB70939</strong></li>
+            <li><span>RFID SDA</span><strong>GPIO5</strong></li>
+            <li><span>RFID SCK</span><strong>GPIO18</strong></li>
+            <li><span>Servo puerta</span><strong>Opcional</strong></li>
+            <li><span>Servo tendedero</span><strong>Opcional</strong></li>
+        </ul>
+
+        <div class="info-note">
+            <i class="bi bi-broadcast-pin"></i>
+            El RFID está probado funcionalmente, pero puede mantenerse como módulo independiente para estabilidad.
+        </div>
+    </div>
+</section>
+
+<section class="content-grid">
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Intervalos y apariencia</h3>
+                <p>Parámetros visuales de la aplicación Flask</p>
+            </div>
+        </div>
+
+        <div class="threshold-grid">
+            <div><span>Actualización dashboard</span><strong>5 s</strong></div>
+            <div><span>Polling Flask</span><strong>10 s</strong></div>
+            <div><span>Estilo</span><strong>Claro</strong></div>
+            <div><span>Color principal</span><strong>Azul</strong></div>
+        </div>
+    </div>
+</section>
+{% endblock %}

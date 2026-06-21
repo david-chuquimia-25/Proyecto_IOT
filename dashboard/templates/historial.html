@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+
+{% block title %}Historial - Casa Inteligente ESP32 IoT{% endblock %}
+
+{% block page_title %}Sección: Historial{% endblock %}
+{% block page_subtitle %}Consulta de registros históricos enviados por el ESP32 a Supabase{% endblock %}
+
+{% block content %}
+<section class="dashboard-grid">
+    <div class="status-card">
+        <div class="status-card-icon blue">
+            <i class="bi bi-database-check"></i>
+        </div>
+        <div>
+            <h3>Total de registros</h3>
+            <p>Lecturas almacenadas</p>
+            <span class="badge info" id="total-events-count">Consultando</span>
+        </div>
+    </div>
+
+    <div class="status-card">
+        <div class="status-card-icon orange">
+            <i class="bi bi-cloud-haze2"></i>
+        </div>
+        <div>
+            <h3>Máximo gas</h3>
+            <p>Valor más alto reciente</p>
+            <span class="badge warning" id="max-gas-value">Calculando</span>
+        </div>
+    </div>
+
+    <div class="status-card">
+        <div class="status-card-icon purple">
+            <i class="bi bi-speedometer2"></i>
+        </div>
+        <div>
+            <h3>Promedio potenciómetro</h3>
+            <p>Últimos registros</p>
+            <span class="badge purple" id="avg-pot-value">Calculando</span>
+        </div>
+    </div>
+
+    <div class="status-card">
+        <div class="status-card-icon green">
+            <i class="bi bi-clock-history"></i>
+        </div>
+        <div>
+            <h3>Última lectura</h3>
+            <p id="last-update">No disponible</p>
+            <span class="badge success" id="last-update-relative">Esperando datos</span>
+        </div>
+    </div>
+</section>
+
+<section class="content-grid charts-layout">
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Historial de gas MQ-2</h3>
+                <p>Lecturas raw almacenadas en Supabase</p>
+            </div>
+        </div>
+        <canvas id="gasChart" height="130"></canvas>
+    </div>
+
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Historial del potenciómetro</h3>
+                <p>Porcentaje calculado sobre rango ADC</p>
+            </div>
+        </div>
+        <canvas id="potChart" height="130"></canvas>
+    </div>
+</section>
+
+<section class="content-grid bottom-layout">
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Tabla de registros</h3>
+                <p>Últimos datos recibidos desde la tabla sensor_data</p>
+            </div>
+
+            <span class="badge info">Supabase</span>
+        </div>
+
+        <div class="manual-actions">
+            <button class="btn primary" type="button">
+                <i class="bi bi-filetype-csv"></i>
+                Exportar CSV
+            </button>
+
+            <button class="btn warning" type="button">
+                <i class="bi bi-file-earmark-pdf"></i>
+                Exportar PDF
+            </button>
+
+            <button class="btn danger" type="button" onclick="location.reload()">
+                <i class="bi bi-arrow-clockwise"></i>
+                Actualizar
+            </button>
+        </div>
+
+        <br>
+
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Gas</th>
+                        <th>Lluvia</th>
+                        <th>Potenciómetro</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody id="history-table-body">
+                    <tr>
+                        <td colspan="5">Cargando historial...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Filtros visuales</h3>
+                <p>Preparado para futuras consultas</p>
+            </div>
+        </div>
+
+        <ul class="system-list">
+            <li><span>Fecha inicial</span><strong>Hoy</strong></li>
+            <li><span>Fecha final</span><strong>Actual</strong></li>
+            <li><span>Tipo</span><strong>Todos</strong></li>
+            <li><span>Origen</span><strong>esp32_001</strong></li>
+        </ul>
+
+        <div class="info-note">
+            <i class="bi bi-filter-circle"></i>
+            Los filtros están preparados visualmente. La consulta actual muestra los últimos registros.
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function loadHistoryTable() {
+    const tbody = document.getElementById("history-table-body");
+    if (!tbody) return;
+
+    try {
+        const response = await fetch("/api/history", { cache: "no-store" });
+        const payload = await response.json();
+        const history = payload.history || [];
+
+        if (!history.length) {
+            tbody.innerHTML = `<tr><td colspan="5">No hay registros disponibles.</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = history.slice(0, 25).map(item => {
+            const gas = Number(item.gas_value || 0);
+            const rain = item.rain_detected ? "Agua detectada" : "Seco";
+            const pot = Number(item.pot_value || 0);
+            const potPct = ((pot / 4095) * 100).toFixed(1);
+            const status = gas > 1000 ? "Alerta gas" : item.rain_detected ? "Agua" : "Normal";
+            const badge = gas > 1000 ? "danger" : item.rain_detected ? "info" : "success";
+
+            return `
+                <tr>
+                    <td>${formatDate(item.created_at || item.timestamp)}</td>
+                    <td>${gas}</td>
+                    <td>${rain}</td>
+                    <td>${pot} (${potPct}%)</td>
+                    <td><span class="badge ${badge}">${status}</span></td>
+                </tr>
+            `;
+        }).join("");
+    } catch (error) {
+        console.error("Error cargando historial:", error);
+        tbody.innerHTML = `<tr><td colspan="5">Error cargando historial.</td></tr>`;
+    }
+}
+
+async function loadStatsForHistory() {
+    try {
+        const response = await fetch("/api/stats", { cache: "no-store" });
+        const stats = await response.json();
+
+        safeText("total-events-count", stats.total_records ?? 0);
+        safeText("max-gas-value", stats.max_gas ?? 0);
+        safeText("avg-pot-value", stats.avg_pot ?? 0);
+        safeText("last-update", formatDate(stats.last_update));
+        safeText("last-update-relative", relativeTime(stats.last_update));
+    } catch (error) {
+        console.error("Error cargando estadísticas:", error);
+    }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    loadHistoryTable();
+    loadStatsForHistory();
+    setInterval(() => {
+        loadHistoryTable();
+        loadStatsForHistory();
+    }, 7000);
+});
+</script>
+{% endblock %}

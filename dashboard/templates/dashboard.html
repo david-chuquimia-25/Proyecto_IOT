@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Casa Inteligente ESP32 IoT{% endblock %}
+
+{% block page_title %}Dashboard IoT Casa Inteligente{% endblock %}
+{% block page_subtitle %}Monitoreo en tiempo real de sensores, actuadores y eventos del ESP32{% endblock %}
+
+{% block content %}
+<section class="dashboard-grid">
+    <div class="status-card">
+        <div class="status-card-icon green">
+            <i class="bi bi-cpu-fill"></i>
+        </div>
+        <div>
+            <h3>ESP32 Conectado</h3>
+            <p>Estado del dispositivo</p>
+            <span class="badge success">En línea</span>
+        </div>
+    </div>
+
+    <div class="status-card">
+        <div class="status-card-icon blue">
+            <i class="bi bi-wifi"></i>
+        </div>
+        <div>
+            <h3>WiFi Activo</h3>
+            <p>Red conectada</p>
+            <span class="badge info">Casa / AXS 2.4GHz</span>
+        </div>
+    </div>
+
+    <div class="status-card">
+        <div class="status-card-icon purple">
+            <i class="bi bi-cloud-check"></i>
+        </div>
+        <div>
+            <h3>Supabase</h3>
+            <p>Base de datos en la nube</p>
+            <span class="badge purple">Sincronizado</span>
+        </div>
+    </div>
+
+    <div class="status-card">
+        <div class="status-card-icon orange">
+            <i class="bi bi-clock-history"></i>
+        </div>
+        <div>
+            <h3>Última actualización</h3>
+            <p id="last-update">No disponible</p>
+            <span class="badge warning" id="last-update-relative">Esperando datos</span>
+        </div>
+    </div>
+</section>
+
+<section class="sensor-grid">
+    <article class="sensor-card gas">
+        <div class="sensor-header">
+            <div class="sensor-icon orange">
+                <i class="bi bi-cloud-haze2"></i>
+            </div>
+            <div>
+                <h3>Sensor MQ-2</h3>
+                <p>Gas / humo</p>
+            </div>
+        </div>
+
+        <div class="sensor-value">
+            <span id="gas-value">--</span>
+            <small>raw</small>
+        </div>
+
+        <span class="badge success" id="gas-status">Normal</span>
+
+        <div class="progress-block">
+            <div class="progress-info">
+                <span>0</span>
+                <span id="gas-percent">0%</span>
+                <span>4095</span>
+            </div>
+            <div class="progress-line">
+                <div id="gas-progress" class="progress-fill orange" style="width: 0%;"></div>
+            </div>
+        </div>
+    </article>
+
+    <article class="sensor-card water">
+        <div class="sensor-header">
+            <div class="sensor-icon blue">
+                <i class="bi bi-droplet-half"></i>
+            </div>
+            <div>
+                <h3>Agua / Lluvia</h3>
+                <p>Estado de humedad</p>
+            </div>
+        </div>
+
+        <div class="sensor-value">
+            <span id="rain-value">--</span>
+            <small>estado</small>
+        </div>
+
+        <span class="badge success" id="rain-status">Seco</span>
+
+        <div class="info-note">
+            <i class="bi bi-info-circle"></i>
+            Se interpreta desde <strong>rain_detected</strong> enviado por el ESP32.
+        </div>
+    </article>
+
+    <article class="sensor-card pot">
+        <div class="sensor-header">
+            <div class="sensor-icon purple">
+                <i class="bi bi-speedometer"></i>
+            </div>
+            <div>
+                <h3>Potenciómetro</h3>
+                <p>Entrada analógica</p>
+            </div>
+        </div>
+
+        <div class="sensor-value">
+            <span id="pot-percent">--%</span>
+            <small id="pot-value">0 / 4095</small>
+        </div>
+
+        <div class="progress-block">
+            <div class="progress-info">
+                <span>0%</span>
+                <span>50%</span>
+                <span>100%</span>
+            </div>
+            <div class="progress-line">
+                <div id="pot-progress" class="progress-fill purple" style="width: 0%;"></div>
+            </div>
+        </div>
+    </article>
+
+    <article class="sensor-card button">
+        <div class="sensor-header">
+            <div class="sensor-icon gray">
+                <i class="bi bi-record-circle"></i>
+            </div>
+            <div>
+                <h3>Botón / Timbre</h3>
+                <p>Entrada digital GPIO25</p>
+            </div>
+        </div>
+
+        <div class="sensor-value">
+            <span id="button-status">Libre</span>
+        </div>
+
+        <span class="badge neutral">Estado visual</span>
+    </article>
+
+    <article class="sensor-card rfid">
+        <div class="sensor-header">
+            <div class="sensor-icon blue">
+                <i class="bi bi-broadcast-pin"></i>
+            </div>
+            <div>
+                <h3>RFID RC522</h3>
+                <p>Acceso autorizado</p>
+            </div>
+        </div>
+
+        <div class="sensor-value">
+            <span>3CB70939</span>
+            <small>UID autorizado</small>
+        </div>
+
+        <span class="badge success">Probado</span>
+    </article>
+</section>
+
+<section class="content-grid two-columns">
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Panel de Alertas y Actuadores</h3>
+                <p>Estado actual de salidas físicas</p>
+            </div>
+        </div>
+
+        <div class="actuator-grid">
+            <div class="actuator-item">
+                <div class="actuator-icon red">
+                    <i class="bi bi-lightbulb-fill"></i>
+                </div>
+                <h4>LED alerta</h4>
+                <span class="badge neutral" id="led-status">OFF</span>
+            </div>
+
+            <div class="actuator-item">
+                <div class="actuator-icon orange">
+                    <i class="bi bi-volume-up-fill"></i>
+                </div>
+                <h4>Buzzer</h4>
+                <span class="badge neutral" id="buzzer-status">OFF</span>
+            </div>
+
+            <div class="actuator-item">
+                <div class="actuator-icon purple">
+                    <i class="bi bi-bell-fill"></i>
+                </div>
+                <h4>Timbre</h4>
+                <span class="badge success">Listo</span>
+            </div>
+        </div>
+
+        <div class="manual-actions">
+            <button class="btn primary" type="button">
+                <i class="bi bi-volume-up"></i>
+                Probar buzzer
+            </button>
+            <button class="btn warning" type="button">
+                <i class="bi bi-lightbulb"></i>
+                Probar LED
+            </button>
+            <button class="btn danger" type="button">
+                <i class="bi bi-arrow-clockwise"></i>
+                Reiniciar vista
+            </button>
+        </div>
+    </div>
+
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Configuración de umbrales</h3>
+                <p>Modelo de detección con histéresis</p>
+            </div>
+        </div>
+
+        <div class="threshold-grid">
+            <div>
+                <span>Gas ON</span>
+                <strong>1000</strong>
+            </div>
+            <div>
+                <span>Gas OFF</span>
+                <strong>950</strong>
+            </div>
+            <div>
+                <span>Agua ON</span>
+                <strong>2800</strong>
+            </div>
+            <div>
+                <span>Agua OFF</span>
+                <strong>3200</strong>
+            </div>
+        </div>
+
+        <div class="info-note success">
+            <i class="bi bi-check-circle"></i>
+            Modelo matemático: detección por umbrales con histéresis.
+        </div>
+    </div>
+</section>
+
+<section class="content-grid charts-layout">
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Histórico: Gas MQ-2</h3>
+                <p>Últimos registros recibidos desde Supabase</p>
+            </div>
+        </div>
+        <canvas id="gasChart" height="130"></canvas>
+    </div>
+
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Histórico: Potenciómetro</h3>
+                <p>Variación porcentual de la entrada analógica</p>
+            </div>
+        </div>
+        <canvas id="potChart" height="130"></canvas>
+    </div>
+</section>
+
+<section class="content-grid bottom-layout">
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Registro de eventos recientes</h3>
+                <p>Alertas, lecturas y acciones del sistema</p>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Evento</th>
+                        <th>Detalle</th>
+                        <th>Severidad</th>
+                    </tr>
+                </thead>
+                <tbody id="events-table-body">
+                    <tr>
+                        <td colspan="4">Cargando eventos...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel-card">
+        <div class="panel-header">
+            <div>
+                <h3>Información del sistema</h3>
+                <p>Configuración técnica principal</p>
+            </div>
+        </div>
+
+        <ul class="system-list">
+            <li><span>Device ID</span><strong>esp32_001</strong></li>
+            <li><span>GPIO Gas MQ-2</span><strong>32</strong></li>
+            <li><span>GPIO Agua</span><strong>34</strong></li>
+            <li><span>GPIO Potenciómetro</span><strong>35</strong></li>
+            <li><span>GPIO LED</span><strong>22</strong></li>
+            <li><span>GPIO Buzzer</span><strong>27</strong></li>
+            <li><span>GPIO Botón</span><strong>25</strong></li>
+            <li><span>RFID UID</span><strong>3CB70939</strong></li>
+        </ul>
+
+        <div class="info-note success">
+            <i class="bi bi-check-circle-fill"></i>
+            Sistema preparado para monitoreo en tiempo real.
+        </div>
+    </div>
+</section>
+{% endblock %}
